@@ -1,0 +1,67 @@
+version: '3.8'
+
+services:
+  # SonarQube para quality gates
+  sonarqube:
+    image: sonarqube:community
+    container_name: sonarqube-dev
+    ports:
+      - "9000:9000"
+    environment:
+      - SONAR_ES_BOOTSTRAP_CHECKS_DISABLE=true
+    volumes:
+      - sonarqube_data:/opt/sonarqube/data
+      - sonarqube_extensions:/opt/sonarqube/extensions
+    networks:
+      - firmas-network
+
+  # PostgreSQL para Sonar y posibles microservicios
+  postgres:
+    image: postgres:15
+    container_name: postgres-dev
+    environment:
+      POSTGRES_DB: sonar
+      POSTGRES_USER: sonar
+      POSTGRES_PASSWORD: sonar
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - firmas-network
+
+  # Redis para caching y sesiones
+  redis:
+    image: redis:7-alpine
+    container_name: redis-dev
+    ports:
+      - "6379:6379"
+    networks:
+      - firmas-network
+
+  # Template Base Service
+  template-base:
+    build:
+      context: ../..  # Raíz del proyecto
+      dockerfile: docker/images/template-base/Dockerfile
+    container_name: platform-template-base
+    ports:
+      - "8080:8080"
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+      - DB_URL=jdbc:postgresql://postgres:5432/platform
+      - REDIS_URL=redis://redis:6379
+    depends_on:
+      - postgres
+      - redis
+    networks:
+      - firmas-network
+
+volumes:
+  sonarqube_data:
+  sonarqube_extensions:
+  postgres_data:
+
+networks:
+  firmas-network:
+    driver: bridge

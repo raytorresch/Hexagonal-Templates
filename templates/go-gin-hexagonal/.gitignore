@@ -1,0 +1,27 @@
+#environment variables
+.env
+
+#logs
+*.log
+logs/
+
+#binary files
+*.exe
+
+#vendor directory
+vendor/
+
+#build output
+bin/
+
+# IDE files
+.vscode/
+.idea/
+*.iml
+
+# SonarQube
+.sonar/ 
+sonar-project.properties
+
+# Temporary files
+*.tmp
